@@ -9,57 +9,83 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#070708;color:#fff;font-family:Arial,sans-serif}
 header{padding:18px 16px 6px;text-align:center;background:radial-gradient(circle at 50% 0%,#2a1408,#070708 65%)}
-header img{width:min(280px,70vw);border-radius:14px}
+header img{width:min(260px,70vw);border-radius:14px}
 #buscador{width:min(500px,92%);padding:13px 18px;border-radius:25px;border:1px solid #333;background:#121214;color:#fff;margin-top:14px;outline:none}
 #buscador:focus{border-color:#ff6a00}
+#estado{color:#999;font-size:13px;margin-top:8px}
 #player{width:min(1000px,96%);aspect-ratio:16/9;margin:16px auto;background:#000;border-radius:14px;overflow:hidden;border:1px solid #262626;box-shadow:0 0 45px rgba(255,106,0,.18)}
 #player iframe,#player video{width:100%;height:100%;border:0}
-#cats{text-align:center;margin:14px}.cat{background:#151517;color:#ddd;border:1px solid #2c2c2c;padding:9px 18px;border-radius:20px;margin:4px;cursor:pointer}
+#cats{text-align:center;margin:14px auto;width:min(1000px,96%)}
+.cat{background:#151517;color:#ddd;border:1px solid #2c2c2c;padding:9px 16px;border-radius:20px;margin:4px;cursor:pointer}
 .cat.activa{background:#ff6a00;border-color:#ff6a00;color:#000;font-weight:700}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;width:min(1000px,96%);margin:0 auto 34px}
-.card{background:linear-gradient(160deg,#18181a,#0d0d0f);border:1px solid #282828;border-radius:14px;padding:20px 10px;text-align:center;cursor:pointer}
-.card:hover{border-color:#ff6a00;transform:translateY(-3px)}.card.activa{border-color:#ff6a00;background:#211207}
-.card img{width:64px;height:64px;object-fit:cover;border-radius:12px}
-.card b{display:block;font-size:17px;margin-top:10px}.card small{color:#888;letter-spacing:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;width:min(1000px,96%);margin:0 auto 34px}
+.card{background:linear-gradient(160deg,#18181a,#0d0d0f);border:1px solid #282828;border-radius:14px;padding:18px 10px;text-align:center;cursor:pointer}
+.card:hover{border-color:#ff6a00}.card.activa{border-color:#ff6a00;background:#211207}
+.card img{width:72px;height:72px;object-fit:contain;border-radius:12px;background:#000}
+.card b{display:block;font-size:15px;margin-top:10px}.card small{color:#888;letter-spacing:1px}
 </style>
 </head>
 <body>
 <header>
 <img src="Logo%20ASHEN%20TV.jpeg" alt="ASHEN TV">
 <br><input id="buscador" placeholder="Buscar canal...">
+<div id="estado">Cargando canales...</div>
 </header>
 <div id="player"></div>
 <div id="cats"></div>
 <div id="grid"></div>
 <script>
-let canales=[],catActual="Todos";
-const player=document.getElementById("player"),grid=document.getElementById("grid"),cats=document.getElementById("cats");
+const CATS=["Todos","Noticias","Religioso","Deporte","Internacionales","Novelas","Infantiles","Exploradores","Series","Películas","Documentales"];
+let canales=[
+ {nombre:"France 24 Español",tipo:"youtube",url:"zTv0hCakAhg",categoria:"Noticias",logo:"Logo%20ASHEN%20TV.jpeg"},
+ {nombre:"DW Español",tipo:"youtube",url:"yZh3xsFqCt8",categoria:"Noticias",logo:"Logo%20ASHEN%20TV.jpeg"},
+ {nombre:"Euronews Español",tipo:"youtube",url:"O9mOtdZ-nSk",categoria:"Internacionales",logo:"Logo%20ASHEN%20TV.jpeg"}
+],catActual="Todos";
+const player=document.getElementById("player"),grid=document.getElementById("grid"),cats=document.getElementById("cats"),estado=document.getElementById("estado");
+function mapear(g){
+ g=(g||"").toLowerCase();
+ if(g.includes("news"))return"Noticias";
+ if(g.includes("relig"))return"Religioso";
+ if(g.includes("sport"))return"Deporte";
+ if(g.includes("kids")||g.includes("family"))return"Infantiles";
+ if(g.includes("movie"))return"Películas";
+ if(g.includes("series"))return"Series";
+ if(g.includes("document")||g.includes("science")||g.includes("education")||g.includes("travel")||g.includes("outdoor"))return"Documentales";
+ if(g.includes("entertainment")||g.includes("general"))return"Novelas";
+ return"Internacionales";
+}
 function reproducir(c,el){
  document.querySelectorAll(".card").forEach(x=>x.classList.remove("activa"));
  if(el)el.classList.add("activa");
  if(c.tipo==="youtube")player.innerHTML=`<iframe src="https://www.youtube.com/embed/${c.url}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
- else if(c.tipo==="m3u8"){player.innerHTML=`<video controls autoplay></video>`;const v=player.querySelector("video");
+ else{player.innerHTML=`<video controls autoplay playsinline></video>`;const v=player.querySelector("video");
   if(Hls.isSupported()){const h=new Hls();h.loadSource(c.url);h.attachMedia(v);}else v.src=c.url;}
+ estado.textContent="Reproduciendo: "+c.nombre;
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function pintar(){
  const q=document.getElementById("buscador").value.toLowerCase();grid.innerHTML="";
- canales.filter(c=>(catActual==="Todos"||c.categoria===catActual)&&c.nombre.toLowerCase().includes(q))
- .forEach(c=>{const d=document.createElement("div");d.className="card";
-  d.innerHTML=`<img src="Logo%20ASHEN%20TV.jpeg"><b>${c.nombre}</b><small>${(c.categoria||"").toUpperCase()}</small>`;
+ const lista=canales.filter(c=>(catActual==="Todos"||c.categoria===catActual)&&c.nombre.toLowerCase().includes(q)).slice(0,120);
+ lista.forEach(c=>{const d=document.createElement("div");d.className="card";
+  d.innerHTML=`<img src="${c.logo||"Logo%20ASHEN%20TV.jpeg"}" onerror="this.src='Logo%20ASHEN%20TV.jpeg'"><b>${c.nombre}</b><small>${c.categoria.toUpperCase()}</small>`;
   d.onclick=()=>reproducir(c,d);grid.appendChild(d);});
+ estado.textContent=lista.length+" canales en "+catActual+" (usa el buscador para encontrar más)";
 }
-fetch("canales.json?t="+Date.now()).then(r=>r.json()).then(data=>{
- canales=data;
- ["Todos",...new Set(data.map(c=>c.categoria).filter(Boolean))].forEach(cat=>{
-  const b=document.createElement("button");b.className="cat"+(cat==="Todos"?" activa":"");b.textContent=cat;
-  b.onclick=()=>{catActual=cat;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");pintar();};
-  cats.appendChild(b);});
- pintar();
- const primero=data.find(c=>c.nombre!=="NTN24")||data[0];
- reproducir(primero,grid.children[data.indexOf(primero)]);
-});
+CATS.forEach(cat=>{const b=document.createElement("button");b.className="cat"+(cat==="Todos"?" activa":"");b.textContent=cat;
+ b.onclick=()=>{catActual=cat;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");pintar();};
+ cats.appendChild(b);});
 document.getElementById("buscador").oninput=pintar;
+pintar();reproducir(canales[0],grid.children[0]);
+fetch("https://iptv-org.github.io/iptv/languages/spa.m3u").then(r=>r.text()).then(txt=>{
+ const lineas=txt.split("\n");let info=null;
+ lineas.forEach(l=>{
+  if(l.startsWith("#EXTINF")){info={nombre:l.split(",").pop().trim(),
+   logo:(l.match(/tvg-logo="([^"]*)"/)||[])[1]||"",
+   categoria:mapear((l.match(/group-title="([^"]*)"/)||[])[1])};}
+  else if(info&&l.startsWith("http")){canales.push({...info,tipo:"m3u8",url:l.trim()});info=null;}
+ });
+ pintar();
+}).catch(()=>estado.textContent="No se pudo cargar la lista completa, quedan los canales principales");
 </script>
 </body>
 </html>
