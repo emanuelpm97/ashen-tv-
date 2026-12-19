@@ -1,50 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASHEN TV</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-body{background:#0b0b0f;color:#fff;font-family:Arial,sans-serif;margin:0;padding:20px}
-h1{text-align:center;letter-spacing:3px}
-#player{width:100%;max-width:900px;aspect-ratio:16/9;display:block;margin:0 auto;background:#000;border-radius:12px;border:0}
-#canales{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
-.canal{background:#1a1a22;border:1px solid #333;color:#fff;padding:14px 20px;border-radius:10px;cursor:pointer;font-size:16px}
-.canal:hover{background:#6d28d9}
+*{box-sizing:border-box}body{margin:0;background:#0a0a0f;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px;text-align:center}h1{margin:0;letter-spacing:3px}h1 span{color:#e50914}
+#buscador{width:min(500px,90%);padding:12px;border-radius:25px;border:1px solid #333;background:#16161f;color:#fff;margin-top:14px}
+#player{width:min(1000px,96%);aspect-ratio:16/9;margin:10px auto;background:#000;border-radius:12px;overflow:hidden}
+#player iframe,#player video{width:100%;height:100%;border:0}
+#cats{text-align:center;margin:14px}.cat{background:#1c1c28;color:#fff;border:1px solid #333;padding:8px 16px;border-radius:20px;margin:4px;cursor:pointer}
+.cat.activa{background:#e50914;border-color:#e50914}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;width:min(1000px,96%);margin:0 auto 30px}
+.card{background:#16161f;border:1px solid #262633;border-radius:12px;padding:22px 10px;text-align:center;cursor:pointer}
+.card:hover{border-color:#e50914}.card.activa{border-color:#e50914;background:#241016}
+.card b{display:block;font-size:17px}.card small{color:#999}
 </style>
 </head>
 <body>
-<h1>ASHEN TV</h1>
-<div id="contenedor"></div>
-<div id="canales"></div>
+<header><h1>ASHEN <span>TV</span></h1>
+<input id="buscador" placeholder="Buscar canal..."></header>
+<div id="player"></div>
+<div id="cats"></div>
+<div id="grid"></div>
 <script>
-const URL_CANALES="https://raw.githubusercontent.com/emanuelpm97/ashen-tv-/main/canales.json";
-const contenedor=document.getElementById("contenedor");
-let hls;
-function reproducir(c){
-  if(hls){hls.destroy();hls=null;}
-  if(c.tipo==="youtube"){
-    contenedor.innerHTML='<iframe id="player" src="https://www.youtube.com/embed/'+c.url+'?autoplay=1&mute=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-  }else if(c.tipo==="playlist"){
-    contenedor.innerHTML='<iframe id="player" src="https://www.youtube.com/embed/videoseries?list='+c.url+'&autoplay=1&mute=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-  }else{
-    contenedor.innerHTML='<video id="player" controls autoplay muted></video>';
-    const v=document.getElementById("player");
-    if(Hls.isSupported()){hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);}else{v.src=c.url;}
-    v.play();
-  }
+let canales=[],catActual="Todos";
+const player=document.getElementById("player"),grid=document.getElementById("grid"),cats=document.getElementById("cats");
+function reproducir(c,el){
+ document.querySelectorAll(".card").forEach(x=>x.classList.remove("activa"));
+ if(el)el.classList.add("activa");
+ if(c.tipo==="youtube"){player.innerHTML=`<iframe src="https://www.youtube.com/embed/${c.url}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;}
+ else if(c.tipo==="m3u8"){player.innerHTML=`<video controls autoplay></video>`;const v=player.querySelector("video");
+  if(Hls.isSupported()){const h=new Hls();h.loadSource(c.url);h.attachMedia(v);}else v.src=c.url;}
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-fetch(URL_CANALES+"?t="+Date.now()).then(r=>r.json()).then(canales=>{
-  canales.forEach(c=>{
-    const b=document.createElement("button");
-    b.className="canal";b.textContent=c.nombre;
-    b.onclick=()=>reproducir(c);
-    document.getElementById("canales").appendChild(b);
-  });
-  if(canales.length)reproducir(canales[0]);
+function pintar(){
+ const q=document.getElementById("buscador").value.toLowerCase();
+ grid.innerHTML="";
+ canales.filter(c=>(catActual==="Todos"||c.categoria===catActual)&&c.nombre.toLowerCase().includes(q))
+ .forEach(c=>{const d=document.createElement("div");d.className="card";
+  d.innerHTML=`<b>${c.nombre}</b><small>${c.categoria||""}</small>`;
+  d.onclick=()=>reproducir(c,d);grid.appendChild(d);});
+}
+fetch("canales.json?t="+Date.now()).then(r=>r.json()).then(data=>{
+ canales=data;
+ ["Todos",...new Set(data.map(c=>c.categoria).filter(Boolean))].forEach(cat=>{
+  const b=document.createElement("button");b.className="cat"+(cat==="Todos"?" activa":"");b.textContent=cat;
+  b.onclick=()=>{catActual=cat;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");pintar();};
+  cats.appendChild(b);});
+ pintar();
+ const primero=data.find(c=>c.nombre!=="NTN24")||data[0];
+ reproducir(primero,grid.children[data.indexOf(primero)]);
 });
+document.getElementById("buscador").oninput=pintar;
 </script>
 </body>
 </html>
