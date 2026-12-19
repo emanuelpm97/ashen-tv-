@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -19,38 +20,31 @@ h1{text-align:center;letter-spacing:3px}
 <div id="contenedor"></div>
 <div id="canales"></div>
 <script>
-const URL_CANALES = "https://raw.githubusercontent.com/emanuelpm97/ashen-tv-/main/canales.json";
-const contenedor = document.getElementById("contenedor");
+const URL_CANALES="https://raw.githubusercontent.com/emanuelpm97/ashen-tv-/main/canales.json";
+const contenedor=document.getElementById("contenedor");
 let hls;
 function reproducir(c){
-  if(hls){ hls.destroy(); hls = null; }
-  if(c.tipo === "youtube"){
-    contenedor.innerHTML = '<iframe id="player" src="https://www.youtube.com/embed/' + c.url + '?autoplay=1&mute=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-  } else {
-    contenedor.innerHTML = '<video id="player" controls autoplay muted></video>';
-    const video = document.getElementById("player");
-    if(Hls.isSupported()){
-      hls = new Hls();
-      hls.loadSource(c.url);
-      hls.attachMedia(video);
-    } else {
-      video.src = c.url;
-    }
-    video.play();
+  if(hls){hls.destroy();hls=null;}
+  if(c.tipo==="youtube"){
+    contenedor.innerHTML='<iframe id="player" src="https://www.youtube.com/embed/'+c.url+'?autoplay=1&mute=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+  }else if(c.tipo==="playlist"){
+    contenedor.innerHTML='<iframe id="player" src="https://www.youtube.com/embed/videoseries?list='+c.url+'&autoplay=1&mute=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+  }else{
+    contenedor.innerHTML='<video id="player" controls autoplay muted></video>';
+    const v=document.getElementById("player");
+    if(Hls.isSupported()){hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);}else{v.src=c.url;}
+    v.play();
   }
 }
-fetch(URL_CANALES + "?t=" + Date.now())
-  .then(r => r.json())
-  .then(canales => {
-    canales.forEach(c => {
-      const b = document.createElement("button");
-      b.className = "canal";
-      b.textContent = c.nombre;
-      b.onclick = () => reproducir(c);
-      document.getElementById("canales").appendChild(b);
-    });
-    if(canales.length) reproducir(canales[0]);
+fetch(URL_CANALES+"?t="+Date.now()).then(r=>r.json()).then(canales=>{
+  canales.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="canal";b.textContent=c.nombre;
+    b.onclick=()=>reproducir(c);
+    document.getElementById("canales").appendChild(b);
   });
+  if(canales.length)reproducir(canales[0]);
+});
 </script>
 </body>
 </html>
