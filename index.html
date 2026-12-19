@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASHEN TV</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+body{background:#0b0b0f;color:#fff;font-family:Arial,sans-serif;margin:0;padding:20px}
+h1{text-align:center;letter-spacing:3px}
+video{width:100%;max-width:900px;display:block;margin:0 auto;background:#000;border-radius:12px}
+#canales{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.canal{background:#1a1a22;border:1px solid #333;color:#fff;padding:14px 20px;border-radius:10px;cursor:pointer;font-size:16px}
+.canal:hover{background:#6d28d9}
+</style>
+</head>
+<body>
+<h1>ASHEN TV</h1>
+<video id="player" controls autoplay muted></video>
+<div id="canales"></div>
+<script>
+const URL_CANALES = "https://raw.githubusercontent.com/emanuelpm97/ashen-tv-/main/canales.json";
+const video = document.getElementById("player");
+let hls;
+function reproducir(url){
+  if(hls){ hls.destroy(); }
+  if(Hls.isSupported()){
+    hls = new Hls();
+    hls.loadSource(url);
+    hls.attachMedia(video);
+  } else {
+    video.src = url;
+  }
+  video.play();
+}
+fetch(URL_CANALES)
+  .then(r => r.json())
+  .then(canales => {
+    canales.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "canal";
+      b.textContent = c.nombre;
+      b.onclick = () => reproducir(c.url);
+      document.getElementById("canales").appendChild(b);
+    });
+    if(canales.length) reproducir(canales[0].url);
+  });
+</script>
+</body>
+</html>
