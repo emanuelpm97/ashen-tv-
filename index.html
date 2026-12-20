@@ -19,6 +19,7 @@ header img{height:54px;border-radius:10px}
 #estado{text-align:center;color:#ffb37a;padding:10px;font-weight:700}
 .layout{display:grid;grid-template-columns:2fr 1fr;gap:16px;width:min(1200px,96vw);margin:auto}
 #player{aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;border:1px solid #3a1c05;box-shadow:0 0 35px rgba(255,106,0,.25);position:relative}
+#player:fullscreen{border-radius:0;border:0}
 #player video{width:100%;height:100%}
 #aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffb37a;font-size:20px;font-weight:700}
 #panel{background:linear-gradient(180deg,rgba(29,18,8,.92),rgba(13,13,13,.92));border:1px solid #3a1c05;border-radius:18px;padding:22px;text-align:center}
@@ -67,6 +68,7 @@ let canales=[],catActual="Todos",limite=60,hls=null,temporizador=null,fallidos=n
 const $=id=>document.getElementById(id);
 const player=$("player"),grid=$("grid"),estado=$("estado"),vermas=$("vermas");
 const normalizar=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const etiqueta=c=>c.colombia?(c.categoria==="Internacionales"?"Colombia":"Colombia · "+c.categoria):c.categoria;
 
 function mapear(g,n){
 g=normalizar(g||"");n=normalizar(n||"");
@@ -92,6 +94,12 @@ limpiarPlayer();
 const v=document.createElement("video");
 v.controls=true;v.autoplay=true;v.playsInline=true;
 player.appendChild(v);
+const btn=document.createElement("button");
+btn.textContent="⛶ Pantalla completa";
+btn.style.cssText="position:absolute;right:12px;bottom:52px;z-index:5;background:#ff6a00;color:#000;font-weight:800;border:0;border-radius:25px;padding:11px 18px;cursor:pointer;font-size:15px";
+btn.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else player.requestFullscreen();};
+player.appendChild(btn);
+v.ondblclick=()=>btn.onclick();
 let listo=false;
 const siguiente=()=>{if(listo)return;listo=true;
 if(i+1<c.urls.length){estado.textContent="Probando otra señal de "+c.nombre;intentar(c,i+1);}
@@ -112,7 +120,7 @@ if(el)el.classList.add("activa");
 $("panelLogo").src=c.logo||"Logo%20ASHEN%20TV.jpeg";
 $("panelLogo").onerror=()=>$("panelLogo").src="Logo%20ASHEN%20TV.jpeg";
 $("panelNombre").textContent=c.nombre;
-$("panelCat").textContent=(c.colombia?"Colombia · ":"")+c.categoria;
+$("panelCat").textContent=etiqueta(c);
 $("panelTexto").textContent="Estás viendo "+c.nombre+" en vivo en ASHEN TV.";
 estado.textContent="Cargando: "+c.nombre;
 intentar(c,0);
@@ -131,7 +139,7 @@ const img=document.createElement("img");
 img.src=c.logo||"Logo%20ASHEN%20TV.jpeg";img.loading="lazy";
 img.onerror=()=>img.src="Logo%20ASHEN%20TV.jpeg";
 const b=document.createElement("b");b.textContent=c.nombre;
-const s=document.createElement("small");s.textContent=(c.colombia?"Colombia · ":"")+c.categoria;
+const s=document.createElement("small");s.textContent=etiqueta(c);
 d.append(img,b,s);d.onclick=()=>reproducir(c,d);grid.appendChild(d);
 });
 vermas.style.display=lista.length>limite?"block":"none";
