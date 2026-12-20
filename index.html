@@ -70,12 +70,19 @@ header img{height:54px;border-radius:10px}
 <button id="vermas">Ver más canales</button>
 
 <script>
-const CATS=["Todos","Colombia","Noticias","Deporte","Películas","Series","Infantiles","Religioso","Documentales","Música","Internacionales"];
-let canales=[],catActual="Todos",limite=60,hls=null,temporizador=null,ocultar=null,fallidos=new Set();
+const PAISES=["Colombia","México","Argentina","España","Estados Unidos"];
+const CATS=["Todos",...PAISES,"Noticias","Deporte","Películas","Series","Infantiles","Religioso","Documentales","Música","Internacionales"];
+let canales=[],catActual="Todos",limite=60,hls=null,temporizador=null,ocultar=null;
+let fallidos=new Set(JSON.parse(localStorage.getItem("ashen_fallidos")||"[]"));
 const $=id=>document.getElementById(id);
 const player=$("player"),grid=$("grid"),estado=$("estado"),vermas=$("vermas");
 const normalizar=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const etiqueta=c=>c.colombia?(c.categoria==="Internacionales"?"Colombia":"Colombia · "+c.categoria):c.categoria;
+const claveDe=n=>normalizar(n).replace(/\(.*?\)/g,"").replace(/\b(hd|sd|fhd|uhd|4k|720p|1080p|480p|360p|tv|channel|canal)\b/g,"").replace(/[^a-z0-9]/g,"");
+const etiqueta=c=>{
+const pais=[...c.paises][0]||"";
+if(pais&&c.categoria!=="Internacionales")return pais+" · "+c.categoria;
+return pais||c.categoria;
+};
 
 function mapear(g,n){
 g=normalizar(g||"");n=normalizar(n||"");
@@ -96,7 +103,6 @@ player.classList.remove("oculto");
 if(hls){hls.destroy();hls=null;}
 player.innerHTML='<div id="aviso"></div>';
 }
-
 function mostrarBarra(){
 player.classList.remove("oculto");
 clearTimeout(ocultar);
@@ -112,8 +118,8 @@ const barra=document.createElement("div");barra.id="barra";
 barra.innerHTML='<button id="bPlay">⏸</button><button id="bVol">🔊</button>'+
 '<input id="rVol" type="range" min="0" max="1" step="0.05" value="1">'+
 '<span class="espacio"></span>'+
-'<select id="sCalidad" title="Calidad de imagen"><option value="-1">⚙ Auto</option></select>'+
-'<select id="sAjuste" title="Ajuste de imagen"><option value="contain">Normal</option><option value="cover">Llenar</option><option value="fill">Estirar</option></select>'+
+'<select id="sCalidad"><option value="-1">⚙ Auto</option></select>'+
+'<select id="sAjuste"><option value="contain">Normal</option><option value="cover">Llenar</option><option value="fill">Estirar</option></select>'+
 '<button id="bFull">⛶</button>';
 player.appendChild(barra);
 const bPlay=barra.querySelector("#bPlay"),bVol=barra.querySelector("#bVol"),
@@ -127,18 +133,18 @@ rVol.oninput=()=>{v.volume=rVol.value;v.muted=rVol.value==0;bVol.textContent=v.m
 sAjuste.onchange=()=>v.style.objectFit=sAjuste.value;
 sCalidad.onchange=()=>{if(hls)hls.currentLevel=parseInt(sCalidad.value);};
 const pantalla=()=>{if(document.fullscreenElement)document.exitFullscreen();else player.requestFullscreen();};
-bFull.onclick=pantalla;
-v.ondblclick=pantalla;
+bFull.onclick=pantalla;v.ondblclick=pantalla;
 v.onclick=()=>{if(player.classList.contains("oculto"))mostrarBarra();else bPlay.onclick();};
-player.onmousemove=mostrarBarra;
-player.ontouchstart=mostrarBarra;
+player.onmousemove=mostrarBarra;player.ontouchstart=mostrarBarra;
 mostrarBarra();
 let listo=false;
 const siguiente=()=>{if(listo)return;listo=true;
 if(i+1<c.urls.length){estado.textContent="Probando otra señal de "+c.nombre;intentar(c,i+1);}
-else{fallidos.add(normalizar(c.nombre));limpiarPlayer();
-$("aviso").textContent="⚠ "+c.nombre+" no respondió. Prueba otro canal.";
-estado.textContent="No respondió: "+c.nombre;pintar();}};
+else{fallidos.add(claveDe(c.nombre));
+localStorage.setItem("ashen_fallidos",JSON.stringify([...fallidos]));
+limpiarPlayer();
+$("aviso").textContent="⚠ "+c.nombre+" no respondió y quedó eliminado. Prueba otro canal.";
+estado.textContent="Eliminado por no reproducir: "+c.nombre;pintar();}};
 v.onplaying=()=>{listo=true;clearTimeout(temporizador);estado.textContent="Reproduciendo: "+c.nombre;};
 temporizador=setTimeout(siguiente,10000);
 if(window.Hls&&Hls.isSupported()){
@@ -169,8 +175,8 @@ window.scrollTo({top:0,behavior:"smooth"});
 function pintar(){
 const q=normalizar($("buscador").value);
 grid.innerHTML="";
-const lista=canales.filter(c=>!fallidos.has(normalizar(c.nombre))&&
-(q!==""||catActual==="Todos"||(catActual==="Colombia"?c.colombia:c.categoria===catActual))&&
+const lista=canales.filter(c=>!fallidos.has(claveDe(c.nombre))&&
+(q!==""||catActual==="Todos"||(PAISES.includes(catActual)?c.paises.has(catActual):c.categoria===catActual))&&
 normalizar(c.nombre).includes(q));
 lista.slice(0,limite).forEach(c=>{
 const d=document.createElement("div");d.className="card";
@@ -196,7 +202,7 @@ $("cats").appendChild(b);
 });
 $("buscador").oninput=()=>{limite=60;pintar();};
 
-function parsear(texto,esColombia,mapa){
+function parsear(texto,pais,mapa){
 let nombre="",logo="",grupo="";
 texto.split("\n").forEach(linea=>{
 linea=linea.trim();
@@ -206,24 +212,34 @@ logo=(linea.match(/tvg-logo="([^"]*)"/)||[])[1]||"";
 grupo=(linea.match(/group-title="([^"]*)"/)||[])[1]||"";
 }else if(linea.startsWith("https://")&&nombre){
 if(/geo-blocked|not 24\/7|espn|fox sports|win sports|directv|hbo|cinemax/i.test(nombre)){nombre="";return;}
-nombre=nombre.replace(/\s*\(\d+p\)/gi,"").trim();
-const clave=normalizar(nombre);
-if(!mapa.has(clave))mapa.set(clave,{nombre:nombre,logo:logo,categoria:mapear(grupo,nombre),colombia:esColombia,urls:[]});
+nombre=nombre.replace(/\s*\(\d+p\)/gi,"").replace(/\s+(HD|SD|FHD|UHD|4K)$/i,"").trim();
+const clave=claveDe(nombre);
+if(!clave||fallidos.has(clave)){nombre="";return;}
+if(!mapa.has(clave))mapa.set(clave,{nombre:nombre,logo:logo,categoria:mapear(grupo,nombre),paises:new Set(),urls:[]});
 const c=mapa.get(clave);
-if(esColombia)c.colombia=true;
+if(pais)c.paises.add(pais);
 if(!c.logo&&logo)c.logo=logo;
+if(c.categoria==="Internacionales")c.categoria=mapear(grupo,nombre);
 if(!c.urls.includes(linea))c.urls.push(linea);
 nombre="";
 }});
 }
 
-Promise.all([
-fetch("https://raw.githubusercontent.com/IamJony/IPTVListaLibre/refs/heads/main/co_canales.m3u").then(r=>r.text()).catch(()=>""),
-fetch("https://iptv-org.github.io/iptv/languages/spa.m3u").then(r=>r.text()).catch(()=>"")
-]).then(([co,spa])=>{
+const LISTAS=[
+["https://raw.githubusercontent.com/IamJony/IPTVListaLibre/refs/heads/main/co_canales.m3u","Colombia"],
+["https://iptv-org.github.io/iptv/countries/co.m3u","Colombia"],
+["https://iptv-org.github.io/iptv/countries/mx.m3u","México"],
+["https://iptv-org.github.io/iptv/countries/ar.m3u","Argentina"],
+["https://iptv-org.github.io/iptv/countries/es.m3u","España"],
+["https://iptv-org.github.io/iptv/countries/us.m3u","Estados Unidos"],
+["https://iptv-org.github.io/iptv/languages/spa.m3u",null]
+];
+Promise.all(LISTAS.map(([url])=>fetch(url).then(r=>r.text()).catch(()=>"")))
+.then(textos=>{
 const mapa=new Map();
-parsear(co,true,mapa);parsear(spa,false,mapa);
-canales=[...mapa.values()].sort((a,b)=>(b.colombia-a.colombia)||a.nombre.localeCompare(b.nombre));
+textos.forEach((texto,i)=>parsear(texto,LISTAS[i][1],mapa));
+canales=[...mapa.values()].sort((a,b)=>
+(b.paises.has("Colombia")-a.paises.has("Colombia"))||a.nombre.localeCompare(b.nombre));
 pintar();
 });
 </script>
