@@ -5,39 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASHEN TV</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#050505">
 <link rel="icon" href="Logo%20ASHEN%20TV.jpeg">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif}
-header{padding:18px 14px;text-align:center;background:radial-gradient(circle at 50% 0%,#3a1400,#070707 65%)}
-header img{width:min(320px,80vw);border-radius:14px}
-#buscador{width:min(620px,92vw);padding:14px 18px;border-radius:25px;border:1px solid #333;background:#121212;color:#fff;margin-top:14px;outline:none;font-size:16px}
-#buscador:focus{border-color:#ff6a00}
-#estado{text-align:center;color:#ffb37a;padding:10px}
-#player{width:min(1000px,96vw);aspect-ratio:16/9;margin:10px auto;background:#000;border-radius:14px;overflow:hidden;border:1px solid #262626;position:relative}
+body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;background-image:radial-gradient(circle at 30% -10%,#4a1c00 0%,#050505 45%)}
+body::before{content:"";position:fixed;inset:0;background:url("Logo%20ASHEN%20TV.jpeg") center/70vmin no-repeat;opacity:.07;filter:grayscale(1);pointer-events:none;z-index:-1}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:10px 18px;background:rgba(5,5,5,.94);border-bottom:1px solid #2a1503}
+header img{height:54px;border-radius:10px}
+#buscador{flex:1;max-width:620px;margin:auto;padding:13px 20px;border-radius:30px;border:1px solid #3a3a3a;background:#141414;color:#fff;outline:none;font-size:16px}
+#buscador:focus{border-color:#ff6a00;box-shadow:0 0 0 3px rgba(255,106,0,.25)}
+#estado{text-align:center;color:#ffb37a;padding:10px;font-weight:700}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:16px;width:min(1200px,96vw);margin:auto}
+#player{aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;border:1px solid #3a1c05;box-shadow:0 0 35px rgba(255,106,0,.25);position:relative}
 #player video{width:100%;height:100%}
-#aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffb37a;font-size:19px}
-#cats{text-align:center;padding:8px}
-.cat{background:#151515;color:#ddd;border:1px solid #2b2b2b;border-radius:20px;padding:9px 16px;margin:4px;cursor:pointer}
-.cat.activa{background:#ff6a00;color:#000;font-weight:700}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(1100px,96vw);margin:14px auto}
-.card{background:#141414;border:1px solid #282828;border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer}
-.card:hover,.card.activa{border-color:#ff6a00}
-.card img{width:72px;height:72px;object-fit:contain;border-radius:12px;background:#000}
-.card b{display:block;margin-top:10px}
-.card small{color:#999}
-#vermas{display:none;margin:10px auto 34px;background:#ff6a00;color:#000;font-weight:700;border:0;border-radius:25px;padding:13px 34px;cursor:pointer}
+#aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffb37a;font-size:20px;font-weight:700}
+#panel{background:linear-gradient(180deg,rgba(29,18,8,.92),rgba(13,13,13,.92));border:1px solid #3a1c05;border-radius:18px;padding:22px;text-align:center}
+#panel img{width:130px;height:130px;object-fit:contain;background:#000;border-radius:16px;padding:8px}
+#panel h2{margin:14px 0 6px;font-size:26px}
+#panel .tag{display:inline-block;background:#ff6a00;color:#000;font-weight:800;border-radius:20px;padding:5px 16px;font-size:13px;text-transform:uppercase}
+#panel p{color:#ccc;line-height:1.5}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:16px 2px;width:min(1200px,96vw);margin:auto;scrollbar-width:none}
+#cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;background:rgba(22,22,22,.92);color:#eee;border:1px solid #2e2e2e;border-radius:25px;padding:10px 20px;cursor:pointer;font-size:15px}
+.cat:hover{border-color:#ff6a00}
+.cat.activa{background:linear-gradient(90deg,#ff6a00,#ff9a00);color:#000;font-weight:800;border-color:#ff6a00}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;width:min(1200px,96vw);margin:4px auto 20px}
+.card{background:linear-gradient(180deg,rgba(29,29,29,.94),rgba(14,14,14,.94));border:1px solid #2b2b2b;border-radius:16px;padding:18px 14px;cursor:pointer;transition:.18s;text-align:left}
+.card:hover{transform:translateY(-4px);border-color:#ff6a00;box-shadow:0 10px 25px rgba(255,106,0,.22)}
+.card.activa{border-color:#ff6a00;background:linear-gradient(180deg,#3a1c05,#160b02)}
+.card img{width:100%;height:86px;object-fit:contain;border-radius:12px;background:#000;padding:8px}
+.card b{display:block;margin-top:12px;font-size:16px}
+.card small{color:#ff9a3d;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+#vermas{display:none;margin:8px auto 40px;background:linear-gradient(90deg,#ff6a00,#ff9a00);color:#000;font-weight:800;border:0;border-radius:30px;padding:14px 38px;cursor:pointer;font-size:16px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}#grid{grid-template-columns:repeat(2,1fr);gap:12px}header img{height:42px}}
 </style>
 </head>
 <body>
 <header>
-<img src="Logo%20ASHEN%20TV.jpeg" alt="ASHEN TV"><br>
+<img src="Logo%20ASHEN%20TV.jpeg" alt="ASHEN TV">
 <input id="buscador" placeholder="Buscar canal...">
 </header>
 <div id="estado">Cargando canales...</div>
+<div class="layout">
 <div id="player"><div id="aviso">Toca un canal para verlo</div></div>
+<aside id="panel">
+<img id="panelLogo" src="Logo%20ASHEN%20TV.jpeg" alt="">
+<h2 id="panelNombre">ASHEN TV</h2>
+<span class="tag" id="panelCat">En vivo</span>
+<p id="panelTexto">Elige un canal de abajo y aquí verás su información mientras lo ves en vivo.</p>
+</aside>
+</div>
 <div id="cats"></div>
 <div id="grid"></div>
 <button id="vermas">Ver más canales</button>
@@ -77,7 +96,7 @@ let listo=false;
 const siguiente=()=>{if(listo)return;listo=true;
 if(i+1<c.urls.length){estado.textContent="Probando otra señal de "+c.nombre;intentar(c,i+1);}
 else{fallidos.add(normalizar(c.nombre));limpiarPlayer();
-$("aviso").textContent="⚠ "+c.nombre+" no respondió. Prueba otro canal, este vuelve a salir cuando recargues la página.";
+$("aviso").textContent="⚠ "+c.nombre+" no respondió. Prueba otro canal.";
 estado.textContent="No respondió: "+c.nombre;pintar();}};
 v.onplaying=()=>{listo=true;clearTimeout(temporizador);estado.textContent="Reproduciendo: "+c.nombre;};
 temporizador=setTimeout(siguiente,10000);
@@ -90,6 +109,11 @@ hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)siguiente();});
 function reproducir(c,el){
 document.querySelectorAll(".card").forEach(x=>x.classList.remove("activa"));
 if(el)el.classList.add("activa");
+$("panelLogo").src=c.logo||"Logo%20ASHEN%20TV.jpeg";
+$("panelLogo").onerror=()=>$("panelLogo").src="Logo%20ASHEN%20TV.jpeg";
+$("panelNombre").textContent=c.nombre;
+$("panelCat").textContent=(c.colombia?"Colombia · ":"")+c.categoria;
+$("panelTexto").textContent="Estás viendo "+c.nombre+" en vivo en ASHEN TV.";
 estado.textContent="Cargando: "+c.nombre;
 intentar(c,0);
 window.scrollTo({top:0,behavior:"smooth"});
@@ -99,12 +123,12 @@ function pintar(){
 const q=normalizar($("buscador").value);
 grid.innerHTML="";
 const lista=canales.filter(c=>!fallidos.has(normalizar(c.nombre))&&
-(catActual==="Todos"||(catActual==="Colombia"?c.colombia:c.categoria===catActual))&&
+(q!==""||catActual==="Todos"||(catActual==="Colombia"?c.colombia:c.categoria===catActual))&&
 normalizar(c.nombre).includes(q));
 lista.slice(0,limite).forEach(c=>{
 const d=document.createElement("div");d.className="card";
 const img=document.createElement("img");
-img.src=c.logo||"Logo%20ASHEN%20TV.jpeg";
+img.src=c.logo||"Logo%20ASHEN%20TV.jpeg";img.loading="lazy";
 img.onerror=()=>img.src="Logo%20ASHEN%20TV.jpeg";
 const b=document.createElement("b");b.textContent=c.nombre;
 const s=document.createElement("small");s.textContent=(c.colombia?"Colombia · ":"")+c.categoria;
@@ -134,6 +158,8 @@ nombre=linea.substring(linea.indexOf(",")+1).trim();
 logo=(linea.match(/tvg-logo="([^"]*)"/)||[])[1]||"";
 grupo=(linea.match(/group-title="([^"]*)"/)||[])[1]||"";
 }else if(linea.startsWith("https://")&&nombre){
+if(/geo-blocked|not 24\/7|espn|fox sports|win sports|directv|hbo|cinemax/i.test(nombre)){nombre="";return;}
+nombre=nombre.replace(/\s*\(\d+p\)/gi,"").trim();
 const clave=normalizar(nombre);
 if(!mapa.has(clave))mapa.set(clave,{nombre:nombre,logo:logo,categoria:mapear(grupo,nombre),colombia:esColombia,urls:[]});
 const c=mapa.get(clave);
@@ -145,7 +171,7 @@ nombre="";
 }
 
 Promise.all([
-fetch("https://iptv-org.github.io/iptv/countries/co.m3u").then(r=>r.text()).catch(()=>""),
+fetch("https://raw.githubusercontent.com/IamJony/IPTVListaLibre/refs/heads/main/co_canales.m3u").then(r=>r.text()).catch(()=>""),
 fetch("https://iptv-org.github.io/iptv/languages/spa.m3u").then(r=>r.text()).catch(()=>"")
 ]).then(([co,spa])=>{
 const mapa=new Map();
