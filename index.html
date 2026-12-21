@@ -1,154 +1,198 @@
-
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASHEN TV</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#050505">
-<link rel="icon" href="Logo%20ASHEN%20TV.jpeg">
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHEN TV</title><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050505"><link rel="icon" href="Logo%20ASHEN%20TV.jpeg">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;background-image:radial-gradient(circle at 30% -10%,#4a1c00 0%,#050505 45%)}
-body::before{content:"";position:fixed;inset:0;background:url("Logo%20ASHEN%20TV.jpeg") center/70vmin no-repeat;opacity:.07;filter:grayscale(1);pointer-events:none;z-index:-1}
-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:10px 18px;background:rgba(5,5,5,.94);border-bottom:1px solid #2a1503}
-header img{height:54px;border-radius:10px}
-#buscador{flex:1;max-width:620px;margin:auto;padding:13px 20px;border-radius:30px;border:1px solid #3a3a3a;background:#141414;color:#fff;outline:none;font-size:16px}
-#buscador:focus{border-color:#ff6a00;box-shadow:0 0 0 3px rgba(255,106,0,.25)}
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;padding-bottom:86px}
+header{padding:16px;text-align:center;background:radial-gradient(circle at 50% 0%,#3a1400,#050505 65%)}
+header img{width:min(260px,72vw);border-radius:14px}
+#buscador{width:min(560px,92vw);padding:13px 18px;border-radius:25px;border:1px solid #333;background:#121212;color:#fff;margin-top:12px;outline:none;font-size:16px}
+.acciones{margin-top:10px}.acciones button{background:#1a1a1a;color:#ffb37a;border:1px solid #ff6a00;border-radius:25px;padding:10px 16px;margin:3px;font-weight:700;cursor:pointer}
 #estado{text-align:center;color:#ffb37a;padding:10px;font-weight:700}
-.layout{display:grid;grid-template-columns:2fr 1fr;gap:16px;width:min(1200px,96vw);margin:auto}
-#player{aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden;border:1px solid #3a1c05;box-shadow:0 0 35px rgba(255,106,0,.25);position:relative}
-#player:fullscreen{border-radius:0;border:0;aspect-ratio:auto}
-#player video{width:100%;height:100%;object-fit:contain;background:#000}
-#player.oculto{cursor:none}
-#aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffb37a;font-size:20px;font-weight:700}
-#barra{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));opacity:1;transition:opacity .35s}
-#player.oculto #barra{opacity:0;pointer-events:none}
-#barra button{background:rgba(255,106,0,.92);color:#000;border:0;border-radius:25px;padding:9px 15px;font-weight:800;cursor:pointer;font-size:15px}
-#barra select{background:#1a1a1a;color:#fff;border:1px solid #ff6a00;border-radius:25px;padding:8px 10px;font-size:14px;cursor:pointer}
-#barra input[type=range]{width:95px;accent-color:#ff6a00;cursor:pointer}
-#barra .espacio{flex:1}
-#panel{background:linear-gradient(180deg,rgba(29,18,8,.92),rgba(13,13,13,.92));border:1px solid #3a1c05;border-radius:18px;padding:22px;text-align:center}
-#panel img{width:130px;height:130px;object-fit:contain;background:#000;border-radius:16px;padding:8px}
-#panel h2{margin:14px 0 6px;font-size:26px}
-#panel .tag{display:inline-block;background:#ff6a00;color:#000;font-weight:800;border-radius:20px;padding:5px 16px;font-size:13px;text-transform:uppercase}
-#panel p{color:#ccc;line-height:1.5}
-#cats{display:flex;gap:8px;overflow-x:auto;padding:16px 2px;width:min(1200px,96vw);margin:auto;scrollbar-width:none}
-#cats::-webkit-scrollbar{display:none}
-.cat{flex:0 0 auto;background:rgba(22,22,22,.92);color:#eee;border:1px solid #2e2e2e;border-radius:25px;padding:10px 20px;cursor:pointer;font-size:15px}
-.cat:hover{border-color:#ff6a00}
-.cat.activa{background:linear-gradient(90deg,#ff6a00,#ff9a00);color:#000;font-weight:800;border-color:#ff6a00}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;width:min(1200px,96vw);margin:4px auto 20px}
-.card{background:linear-gradient(180deg,rgba(29,29,29,.94),rgba(14,14,14,.94));border:1px solid #2b2b2b;border-radius:16px;padding:18px 14px;cursor:pointer;transition:.18s;text-align:left}
-.card:hover{transform:translateY(-4px);border-color:#ff6a00;box-shadow:0 10px 25px rgba(255,106,0,.22)}
-.card.activa{border-color:#ff6a00;background:linear-gradient(180deg,#3a1c05,#160b02)}
-.card img{width:100%;height:86px;object-fit:contain;border-radius:12px;background:#000;padding:8px}
-.card b{display:block;margin-top:12px;font-size:16px}
-.card small{color:#ff9a3d;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
-#vermas{display:none;margin:8px auto 40px;background:linear-gradient(90deg,#ff6a00,#ff9a00);color:#000;font-weight:800;border:0;border-radius:30px;padding:14px 38px;cursor:pointer;font-size:16px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}#grid{grid-template-columns:repeat(2,1fr);gap:12px}header img{height:42px}#barra input[type=range]{width:55px}}
-</style>
-</head>
-<body>
-<header>
-<img src="Logo%20ASHEN%20TV.jpeg" alt="ASHEN TV">
+#player{width:min(1000px,96vw);aspect-ratio:16/9;margin:auto;background:#000;border-radius:14px;overflow:hidden;border:1px solid #262626;position:relative}
+#player video{width:100%;height:100%}
+#aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffb37a;font-size:19px}
+#tituloVista{width:min(1100px,96vw);margin:26px auto 4px}
+#tituloVista h1{margin:0;font-size:30px;letter-spacing:1px}
+#tituloVista h1 span{color:#ff6a00}
+#tituloVista p{color:#999;margin:6px 0 0}
+.seccion{width:min(1100px,96vw);margin:22px auto}
+.seccion .titulo{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.seccion h2{margin:0;font-size:21px}
+.seccion .cuantos{color:#888;font-size:13px}
+.seccion .vertodos{margin-left:auto;background:none;border:1px solid #333;color:#ffb37a;border-radius:20px;padding:7px 14px;cursor:pointer;font-weight:700}
+.fila{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.fila::-webkit-scrollbar{display:none}
+.fila.abierta{flex-wrap:wrap;overflow:visible}
+.card{flex:0 0 160px;background:#141414;border:1px solid #282828;border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;position:relative}
+.card:hover,.card.activa{border-color:#ff6a00}.card.fallo{opacity:.65;border-color:#7a2b00}
+.card img{width:84px;height:64px;object-fit:contain;border-radius:10px;background:#000}
+.card b{display:block;margin-top:10px;font-size:14px}.card small{color:#ff9a3d;text-transform:uppercase;font-size:11px}
+.card .nota{display:block;color:#ff7b7b;margin-top:6px;font-size:12px}
+.estrella{position:absolute;top:6px;right:8px;background:none;border:0;font-size:22px;color:#666;cursor:pointer}
+.estrella.on{color:#ffcf00}
+.vacio{text-align:center;color:#999;padding:30px}
+#menu{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(10,10,10,.97);border-top:1px solid #2a1503;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+#menu button{flex:1;background:none;border:0;color:#aaa;font-size:11px;font-weight:700;cursor:pointer;padding:4px 0}
+#menu button i{display:block;font-style:normal;font-size:21px;margin-bottom:2px}
+#menu button.activo{color:#ff6a00}
+@media(max-width:700px){.card{flex-basis:140px}#tituloVista h1{font-size:25px}}
+</style></head><body>
+<header><img src="Logo%20ASHEN%20TV.jpeg" alt="ASHEN TV"><br>
 <input id="buscador" placeholder="Buscar canal...">
-</header>
+<div class="acciones">
+<button id="restaurar">↩ Restaurar canales</button>
+<button id="agregar">＋ Agregar canal</button>
+</div></header>
 <div id="estado">Cargando canales...</div>
-<div class="layout">
 <div id="player"><div id="aviso">Toca un canal para verlo</div></div>
-<aside id="panel">
-<img id="panelLogo" src="Logo%20ASHEN%20TV.jpeg" alt="">
-<h2 id="panelNombre">ASHEN TV</h2>
-<span class="tag" id="panelCat">En vivo</span>
-<p id="panelTexto">Elige un canal de abajo y aquí verás su información mientras lo ves en vivo.</p>
-</aside>
-</div>
-<div id="cats"></div>
-<div id="grid"></div>
-<button id="vermas">Ver más canales</button>
+<div id="tituloVista"><h1 id="nombreVista">🏠 <span>INICIO</span></h1>
+<p id="textoVista">Tus favoritos y lo mejor para empezar.</p></div>
+<div id="secciones"></div>
+<nav id="menu">
+<button data-vista="inicio" class="activo"><i>🏠</i>Inicio</button>
+<button data-vista="envivo"><i>📺</i>TV EN VIVO</button>
+<button data-vista="peliculas"><i>🎬</i>Películas</button>
+<button data-vista="series"><i>🍿</i>Series</button>
+<button data-vista="mas"><i>☰</i>Más</button>
+</nav>
 <script>
+const TODAS=[
+["★ Favoritos","⭐"],["Colombia","🇨🇴"],["Noticias","📰"],["Deporte","⚽"],
+["Películas","🎬"],["Series","📺"],["Infantiles","🧸"],["Documentales","🌎"],
+["Religioso","🙏"],["Música","🎵"],["México","🇲🇽"],["Argentina","🇦🇷"],
+["España","🇪🇸"],["Estados Unidos","🇺🇸"],["Internacionales","🌐"]];
+const VISTAS={
+inicio:{titulo:"🏠 <span>INICIO</span>",texto:"Tus favoritos y lo mejor para empezar.",
+secciones:["★ Favoritos","Colombia","Noticias","Deporte"]},
+envivo:{titulo:"📺 TV <span>EN VIVO</span>",texto:"Todas las categorías con sus canales. Desliza cada fila.",
+secciones:TODAS.map(s=>s[0])},
+peliculas:{titulo:"🎬 <span>PELÍCULAS</span>",texto:"Canales de cine en vivo.",
+secciones:["Películas","Documentales"]},
+series:{titulo:"🍿 <span>SERIES</span>",texto:"Canales de series en vivo.",
+secciones:["Series","Infantiles"]},
+mas:{titulo:"☰ <span>MÁS</span>",texto:"Favoritos, países y el resto de categorías.",
+secciones:["★ Favoritos","Religioso","Música","México","Argentina","España","Estados Unidos","Internacionales"]}};
 const PAISES=["Colombia","México","Argentina","España","Estados Unidos"];
-const CATS=["Todos",...PAISES,"Noticias","Deporte","Películas","Series","Infantiles","Religioso","Documentales","Música","Internacionales","🚫 Eliminados"];
-let canales=[],catActual="Todos",limite=60,hls=null,temporizador=null,ocultar=null;
-let fallidos=new Set(JSON.parse(localStorage.getItem("ashen_fallidos")||"[]"));
 const $=id=>document.getElementById(id);
-const player=$("player"),grid=$("grid"),estado=$("estado"),vermas=$("vermas");
-const normalizar=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-const claveDe=n=>normalizar(n).replace(/\(.*?\)/g,"").replace(/\b(hd|sd|fhd|uhd|4k|720p|1080p|480p|360p|tv|channel|canal)\b/g,"").replace(/[^a-z0-9]/g,"");
-const etiqueta=c=>{const pais=[...c.paises][0]||"";if(pais&&c.categoria!=="Internacionales")return pais+" · "+c.categoria;return pais||c.categoria;};
-function mapear(g,n){g=normalizar(g||"");n=normalizar(n||"");
+const player=$("player"),estado=$("estado"),secciones=$("secciones");
+let canales=[],hls=null,temporizador=null,expandida=null,vista="inicio";
+const hoy=new Date().toDateString();
+let fallos=JSON.parse(localStorage.getItem("ashen_fallos_hoy")||"{}");
+if(fallos.dia!==hoy)fallos={dia:hoy,lista:{}};
+let favoritos=new Set(JSON.parse(localStorage.getItem("ashen_favoritos")||"[]"));
+let mios=JSON.parse(localStorage.getItem("ashen_mis_canales")||"[]");
+const guardar=()=>{localStorage.setItem("ashen_fallos_hoy",JSON.stringify(fallos));
+localStorage.setItem("ashen_favoritos",JSON.stringify([...favoritos]));
+localStorage.setItem("ashen_mis_canales",JSON.stringify(mios));};
+const normalizar=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const claveDe=n=>normalizar(n).replace(/\(.*?\)/g,"").replace(/\b(hd|sd|fhd|uhd|4k|720p|1080p|tv|canal|channel)\b/g,"").replace(/[^a-z0-9]/g,"");
+function mapear(g,n){g=normalizar(g);n=normalizar(n);
 if(g.includes("news")||n.includes("noticias"))return"Noticias";
 if(g.includes("sport")||n.includes("deporte")||n.includes("futbol"))return"Deporte";
-if(g.includes("movie")||n.includes("cine")||n.includes("pelicula"))return"Películas";
+if(g.includes("movie")||n.includes("cine"))return"Películas";
 if(g.includes("series"))return"Series";
 if(g.includes("kids")||g.includes("family")||g.includes("animation"))return"Infantiles";
 if(g.includes("relig")||n.includes("cristiana")||n.includes("catolica"))return"Religioso";
 if(g.includes("document")||g.includes("science")||g.includes("education")||g.includes("travel"))return"Documentales";
 if(g.includes("music")||n.includes("musica"))return"Música";
 return"Internacionales";}
-function limpiarPlayer(){clearTimeout(temporizador);clearTimeout(ocultar);player.classList.remove("oculto");if(hls){hls.destroy();hls=null;}player.innerHTML='<div id="aviso"></div>';}
-function mostrarBarra(){player.classList.remove("oculto");clearTimeout(ocultar);ocultar=setTimeout(()=>player.classList.add("oculto"),3000);}
-function intentar(c,i){limpiarPlayer();
-const v=document.createElement("video");v.autoplay=true;v.playsInline=true;player.appendChild(v);
-const barra=document.createElement("div");barra.id="barra";
-barra.innerHTML='<button id="bPlay">⏸</button><button id="bVol">🔊</button><input id="rVol" type="range" min="0" max="1" step="0.05" value="1"><span class="espacio"></span><select id="sCalidad"><option value="-1">⚙ Auto</option></select><select id="sAjuste"><option value="contain">Normal</option><option value="cover">Llenar</option><option value="fill">Estirar</option></select><button id="bFull">⛶</button>';
-player.appendChild(barra);
-const bPlay=barra.querySelector("#bPlay"),bVol=barra.querySelector("#bVol"),rVol=barra.querySelector("#rVol"),sCalidad=barra.querySelector("#sCalidad"),sAjuste=barra.querySelector("#sAjuste"),bFull=barra.querySelector("#bFull");
-bPlay.onclick=()=>{if(v.paused)v.play();else v.pause();};
-v.onplay=()=>bPlay.textContent="⏸";v.onpause=()=>bPlay.textContent="▶";
-bVol.onclick=()=>{v.muted=!v.muted;bVol.textContent=v.muted?"🔇":"🔊";};
-rVol.oninput=()=>{v.volume=rVol.value;v.muted=rVol.value==0;bVol.textContent=v.muted?"🔇":"🔊";};
-sAjuste.onchange=()=>v.style.objectFit=sAjuste.value;
-sCalidad.onchange=()=>{if(hls)hls.currentLevel=parseInt(sCalidad.value);};
-const pantalla=()=>{if(document.fullscreenElement)document.exitFullscreen();else player.requestFullscreen();};
-bFull.onclick=pantalla;v.ondblclick=pantalla;
-v.onclick=()=>{if(player.classList.contains("oculto"))mostrarBarra();else bPlay.onclick();};
-player.onmousemove=mostrarBarra;player.ontouchstart=mostrarBarra;mostrarBarra();
+const etiqueta=c=>{const p=[...c.paises][0]||"";return p?p+" · "+c.categoria:c.categoria;};
+function limpiar(){clearTimeout(temporizador);if(hls){hls.destroy();hls=null;}
+player.innerHTML='<div id="aviso"></div>';}
+function intentar(c,i,reintento){
+limpiar();const v=document.createElement("video");
+v.controls=true;v.autoplay=true;v.playsInline=true;player.appendChild(v);
 let listo=false;
-const siguiente=()=>{if(listo)return;listo=true;
-if(i+1<c.urls.length){estado.textContent="Probando otra señal de "+c.nombre;intentar(c,i+1);}
-else{fallidos.add(claveDe(c.nombre));localStorage.setItem("ashen_fallidos",JSON.stringify([...fallidos]));limpiarPlayer();
-$("aviso").textContent="⚠ "+c.nombre+" no respondió y quedó en 🚫 Eliminados.";
-estado.textContent="Eliminado por no reproducir: "+c.nombre;pintar();}};
-v.onplaying=()=>{listo=true;clearTimeout(temporizador);estado.textContent="Reproduciendo: "+c.nombre;};
-temporizador=setTimeout(siguiente,10000);
+const fallar=()=>{if(listo)return;listo=true;
+if(!reintento){estado.textContent="Reintentando "+c.nombre;intentar(c,i,true);return;}
+if(i+1<c.urls.length){estado.textContent="Probando otra señal de "+c.nombre;intentar(c,i+1,false);return;}
+fallos.lista[claveDe(c.nombre)]=1;guardar();limpiar();
+$("aviso").textContent="⚠ "+c.nombre+" no respondió. Queda marcado, toca su tarjeta para reintentar.";
+estado.textContent="No respondió: "+c.nombre;pintar();};
+v.onplaying=()=>{listo=true;clearTimeout(temporizador);
+delete fallos.lista[claveDe(c.nombre)];guardar();
+estado.textContent="Reproduciendo: "+c.nombre;pintar();};
+temporizador=setTimeout(fallar,15000);
 if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(c.urls[i]);hls.attachMedia(v);
-hls.on(Hls.Events.MANIFEST_PARSED,()=>{hls.levels.forEach((nivel,idx)=>{if(nivel.height){const o=document.createElement("option");o.value=idx;o.textContent=nivel.height+"p";sCalidad.appendChild(o);}});});
-hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)siguiente();});
-}else{v.src=c.urls[i];v.onerror=siguiente;}}
-function reproducir(c,el){fallidos.delete(claveDe(c.nombre));localStorage.setItem("ashen_fallidos",JSON.stringify([...fallidos]));
-document.querySelectorAll(".card").forEach(x=>x.classList.remove("activa"));if(el)el.classList.add("activa");
-$("panelLogo").src=c.logo||"Logo%20ASHEN%20TV.jpeg";$("panelLogo").onerror=()=>$("panelLogo").src="Logo%20ASHEN%20TV.jpeg";
-$("panelNombre").textContent=c.nombre;$("panelCat").textContent=etiqueta(c);
-$("panelTexto").textContent="Estás viendo "+c.nombre+" en vivo en ASHEN TV.";
-estado.textContent="Cargando: "+c.nombre;intentar(c,0);window.scrollTo({top:0,behavior:"smooth"});}
-function pintar(){const q=normalizar($("buscador").value);grid.innerHTML="";
-const lista=canales.filter(c=>(catActual==="🚫 Eliminados"?fallidos.has(claveDe(c.nombre)):!fallidos.has(claveDe(c.nombre)))&&(q!==""||catActual==="Todos"||catActual==="🚫 Eliminados"||(PAISES.includes(catActual)?c.paises.has(catActual):c.categoria===catActual))&&normalizar(c.nombre).includes(q));
-lista.slice(0,limite).forEach(c=>{const d=document.createElement("div");d.className="card";
-const img=document.createElement("img");img.src=c.logo||"Logo%20ASHEN%20TV.jpeg";img.loading="lazy";img.onerror=()=>img.src="Logo%20ASHEN%20TV.jpeg";
+hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fallar();});}
+else{v.src=c.urls[i];v.onerror=fallar;}
+}
+function reproducir(c,el){
+document.querySelectorAll(".card").forEach(x=>x.classList.remove("activa"));
+if(el)el.classList.add("activa");
+estado.textContent="Cargando: "+c.nombre;intentar(c,0,false);
+window.scrollTo({top:0,behavior:"smooth"});}
+function tarjeta(c){
+const clave=claveDe(c.nombre),fav=favoritos.has(clave),fallo=fallos.lista[clave]&&!fav;
+const d=document.createElement("div");d.className="card"+(fallo?" fallo":"");
+const e=document.createElement("button");e.className="estrella"+(fav?" on":"");e.textContent="★";
+e.onclick=ev=>{ev.stopPropagation();fav?favoritos.delete(clave):favoritos.add(clave);guardar();pintar();};
+const img=document.createElement("img");img.loading="lazy";
+img.src=c.logo||"Logo%20ASHEN%20TV.jpeg";img.onerror=()=>img.src="Logo%20ASHEN%20TV.jpeg";
 const b=document.createElement("b");b.textContent=c.nombre;
 const s=document.createElement("small");s.textContent=etiqueta(c);
-d.append(img,b,s);d.onclick=()=>reproducir(c,d);grid.appendChild(d);});
-vermas.style.display=lista.length>limite?"block":"none";
-estado.textContent=catActual==="🚫 Eliminados"?"Tienes "+lista.length+" canales eliminados. Toca uno para restaurarlo.":"Mostrando "+Math.min(limite,lista.length)+" de "+lista.length+" canales en "+catActual;}
-vermas.onclick=()=>{limite+=60;pintar();};
-CATS.forEach(cat=>{const b=document.createElement("button");b.className="cat"+(cat==="Todos"?" activa":"");b.textContent=cat;
-b.onclick=()=>{catActual=cat;limite=60;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");pintar();};
-$("cats").appendChild(b);});
-$("buscador").oninput=()=>{limite=60;pintar();};
+d.append(e,img,b,s);
+if(fallo){const n=document.createElement("span");n.className="nota";
+n.textContent="No respondió hoy · toca para reintentar";d.appendChild(n);}
+d.onclick=()=>reproducir(c,d);return d;}
+function deSeccion(nombre,c){
+if(nombre==="★ Favoritos")return favoritos.has(claveDe(c.nombre));
+if(PAISES.includes(nombre))return c.paises.has(nombre);
+return c.categoria===nombre;}
+function pintar(){
+const q=normalizar($("buscador").value);secciones.innerHTML="";
+$("nombreVista").innerHTML=VISTAS[vista].titulo;
+$("textoVista").textContent=VISTAS[vista].texto;
+let total=0;
+TODAS.filter(([nombre])=>VISTAS[vista].secciones.includes(nombre))
+.forEach(([nombre,icono])=>{
+const lista=canales.filter(c=>deSeccion(nombre,c)&&normalizar(c.nombre).includes(q))
+.sort((a,b)=>(b.paises.has("Colombia")-a.paises.has("Colombia"))||a.nombre.localeCompare(b.nombre));
+if(!lista.length)return;total+=lista.length;
+const sec=document.createElement("section");sec.className="seccion";
+const tit=document.createElement("div");tit.className="titulo";
+const h=document.createElement("h2");h.textContent=icono+" "+nombre;
+const cu=document.createElement("span");cu.className="cuantos";
+cu.textContent=lista.length+" canales";
+const btn=document.createElement("button");btn.className="vertodos";
+btn.textContent=expandida===nombre?"Ver menos":"Ver todos";
+btn.onclick=()=>{expandida=expandida===nombre?null:nombre;pintar();};
+tit.append(h,cu,btn);sec.appendChild(tit);
+const fila=document.createElement("div");
+fila.className="fila"+(expandida===nombre?" abierta":"");
+lista.forEach(c=>fila.appendChild(tarjeta(c)));
+sec.appendChild(fila);secciones.appendChild(sec);});
+if(!total)secciones.innerHTML='<div class="vacio">No hay canales aquí todavía. Marca favoritos con la estrella o busca otro nombre.</div>';
+const ocultos=Object.keys(fallos.lista).length;
+estado.textContent=canales.length+" canales en TV en vivo"+
+(ocultos?" · "+ocultos+" marcados por fallar hoy":"");}
+document.querySelectorAll("#menu button").forEach(b=>{
+b.onclick=()=>{vista=b.dataset.vista;expandida=null;
+document.querySelectorAll("#menu button").forEach(x=>x.classList.remove("activo"));
+b.classList.add("activo");pintar();
+window.scrollTo({top:0,behavior:"smooth"});};});
+$("restaurar").onclick=()=>{fallos={dia:hoy,lista:{}};
+localStorage.removeItem("ashen_fallidos");guardar();pintar();
+estado.textContent="Canales restaurados. Todos vuelven a salir.";};
+$("agregar").onclick=()=>{
+const nombre=prompt("Nombre del canal:");if(!nombre)return;
+const url=prompt("Pega el enlace del canal (.m3u8):");if(!url)return;
+mios.push({nombre:nombre.trim(),url:url.trim()});guardar();cargar();};
+$("buscador").oninput=pintar;
 function parsear(texto,pais,mapa){let nombre="",logo="",grupo="";
 texto.split("\n").forEach(linea=>{linea=linea.trim();
 if(linea.startsWith("#EXTINF:")){nombre=linea.substring(linea.indexOf(",")+1).trim();
-logo=(linea.match(/tvg-logo="([^"]*)"/)||[])[1]||"";grupo=(linea.match(/group-title="([^"]*)"/)||[])[1]||"";
-}else if(linea.startsWith("https://")&&nombre){
-if(/geo-blocked|not 24\/7|espn|fox sports|win sports|directv|hbo|cinemax/i.test(nombre)){nombre="";return;}
+logo=(linea.match(/tvg-logo="([^"]*)"/)||[])[1]||"";
+grupo=(linea.match(/group-title="([^"]*)"/)||[])[1]||"";}
+else if(linea.startsWith("https://")&&nombre){
 nombre=nombre.replace(/\s*\(\d+p\)/gi,"").replace(/\s+(HD|SD|FHD|UHD|4K)$/i,"").trim();
 const clave=claveDe(nombre);if(!clave){nombre="";return;}
-if(!mapa.has(clave))mapa.set(clave,{nombre:nombre,logo:logo,categoria:mapear(grupo,nombre),paises:new Set(),urls:[]});
-const c=mapa.get(clave);if(pais)c.paises.add(pais);if(!c.logo&&logo)c.logo=logo;
+if(!mapa.has(clave))mapa.set(clave,{nombre,logo,categoria:mapear(grupo,nombre),paises:new Set(),urls:[]});
+const c=mapa.get(clave);if(pais)c.paises.add(pais);
+if(!c.logo&&logo)c.logo=logo;
 if(c.categoria==="Internacionales")c.categoria=mapear(grupo,nombre);
 if(!c.urls.includes(linea))c.urls.push(linea);nombre="";}});}
 const LISTAS=[
@@ -159,10 +203,13 @@ const LISTAS=[
 ["https://iptv-org.github.io/iptv/countries/es.m3u","España"],
 ["https://iptv-org.github.io/iptv/countries/us.m3u","Estados Unidos"],
 ["https://iptv-org.github.io/iptv/languages/spa.m3u",null]];
-Promise.all(LISTAS.map(([url])=>fetch(url).then(r=>r.text()).catch(()=>""))).then(textos=>{
-const mapa=new Map();textos.forEach((texto,i)=>parsear(texto,LISTAS[i][1],mapa));
-canales=[...mapa.values()].sort((a,b)=>(b.paises.has("Colombia")-a.paises.has("Colombia"))||a.nombre.localeCompare(b.nombre));
-pintar();});
-</script>
-</body>
-</html>
+function cargar(){
+Promise.all(LISTAS.map(([u])=>fetch(u).then(r=>r.text()).catch(()=>"")))
+.then(textos=>{const mapa=new Map();
+textos.forEach((t,i)=>parsear(t,LISTAS[i][1],mapa));
+mios.forEach(m=>{const clave=claveDe(m.nombre);
+if(!mapa.has(clave))mapa.set(clave,{nombre:m.nombre,logo:"",categoria:"Internacionales",paises:new Set(["Colombia"]),urls:[]});
+const c=mapa.get(clave);if(!c.urls.includes(m.url))c.urls.unshift(m.url);});
+canales=[...mapa.values()];pintar();});}
+cargar();
+</script></body></html>
