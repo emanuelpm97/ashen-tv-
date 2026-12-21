@@ -13,9 +13,11 @@ header img{width:min(260px,72vw);border-radius:14px}
 #estado{text-align:center;color:#ffb37a;padding:10px;font-weight:700}
 #player{width:min(1000px,96vw);aspect-ratio:16/9;margin:auto;background:#000;border-radius:14px;overflow:hidden;border:1px solid #262626;position:relative}
 #player:fullscreen{border-radius:0;aspect-ratio:auto;width:100%}
+#player.oculto{cursor:none}
 #player video{width:100%;height:100%;object-fit:contain;background:#000}
 #aviso{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffb37a;font-size:19px;pointer-events:none}
-#barra{position:absolute;left:0;right:0;bottom:0;z-index:99;display:flex;align-items:center;gap:7px;padding:24px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+#barra{position:absolute;left:0;right:0;bottom:0;z-index:99;display:flex;align-items:center;gap:7px;padding:24px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.92));transition:opacity .35s}
+#player.oculto #barra{opacity:0;pointer-events:none}
 #barra button{background:rgba(255,106,0,.95);color:#000;border:0;border-radius:25px;padding:9px 13px;font-weight:800;cursor:pointer}
 #barra select{background:#1a1a1a;color:#fff;border:1px solid #ff6a00;border-radius:25px;padding:8px 6px;max-width:96px}
 #barra input[type=range]{width:70px;accent-color:#ff6a00}
@@ -93,8 +95,9 @@ if(g.includes("relig")||n.includes("cristiana")||n.includes("catolica"))return"R
 if(g.includes("document")||g.includes("science")||g.includes("education")||g.includes("travel"))return"Documentales";
 if(g.includes("music")||n.includes("musica"))return"Música";return"Internacionales";}
 const etiqueta=c=>{const p=[...c.paises][0]||"";return p?p+" · "+c.categoria:c.categoria;};
-function limpiar(){clearTimeout(temporizador);if(hls){hls.destroy();hls=null;}
-player.innerHTML='<div id="aviso"></div>';}
+function limpiar(){clearTimeout(temporizador);clearTimeout(window._ocultarBarra);
+player.classList.remove("oculto");
+if(hls){hls.destroy();hls=null;}player.innerHTML='<div id="aviso"></div>';}
 function intentar(c,i,reintento){
 limpiar();const v=document.createElement("video");
 v.autoplay=true;v.playsInline=true;player.appendChild(v);
@@ -107,17 +110,25 @@ barra.innerHTML='<button id="bPlay">⏸</button><button id="bVol">🔊</button>'
 const bPlay=barra.querySelector("#bPlay"),bVol=barra.querySelector("#bVol"),
 rVol=barra.querySelector("#rVol"),sCalidad=barra.querySelector("#sCalidad"),
 sAjuste=barra.querySelector("#sAjuste"),bFull=barra.querySelector("#bFull");
-bPlay.onclick=()=>v.paused?v.play():v.pause();
+const mostrarBarra=()=>{player.classList.remove("oculto");
+clearTimeout(window._ocultarBarra);
+window._ocultarBarra=setTimeout(()=>player.classList.add("oculto"),3000);};
+player.onmousemove=mostrarBarra;player.ontouchstart=mostrarBarra;
+barra.onmouseenter=()=>clearTimeout(window._ocultarBarra);
+barra.onmouseleave=mostrarBarra;
+v.onclick=()=>player.classList.contains("oculto")?mostrarBarra():bPlay.onclick();
+mostrarBarra();
+bPlay.onclick=()=>{v.paused?v.play():v.pause();mostrarBarra();};
 v.onplay=()=>bPlay.textContent="⏸";v.onpause=()=>bPlay.textContent="▶";
-bVol.onclick=()=>{v.muted=!v.muted;bVol.textContent=v.muted?"🔇":"🔊";};
+bVol.onclick=()=>{v.muted=!v.muted;bVol.textContent=v.muted?"🔇":"🔊";mostrarBarra();};
 rVol.oninput=()=>{v.volume=rVol.value;v.muted=rVol.value==0;bVol.textContent=v.muted?"🔇":"🔊";};
-sAjuste.onchange=()=>v.style.objectFit=sAjuste.value;
-sCalidad.onchange=()=>{if(hls)hls.currentLevel=parseInt(sCalidad.value);};
+sAjuste.onchange=()=>{v.style.objectFit=sAjuste.value;mostrarBarra();};
+sCalidad.onchange=()=>{if(hls)hls.currentLevel=parseInt(sCalidad.value);mostrarBarra();};
 const pantalla=async()=>{try{
 if(document.fullscreenElement)await document.exitFullscreen();
 else{await player.requestFullscreen();
 if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock("landscape").catch(()=>{});}
-}catch(e){estado.textContent="Tu navegador no dejó pantalla completa";}};
+}catch(e){estado.textContent="Tu navegador no dejó pantalla completa";}mostrarBarra();};
 bFull.onclick=pantalla;v.ondblclick=pantalla;
 let listo=false;
 const fallar=()=>{if(listo)return;listo=true;
